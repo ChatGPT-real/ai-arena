@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI ARENA</title>
+<style>
+:root{color-scheme:dark;--line:#263454;--text:#eef3ff;--muted:#9aabc9;--cyan:#53e5f2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#18264a 0,#090d1b 58%);color:var(--text);font:15px system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:26px 16px 48px}.hero{text-align:center;margin:10px 0 24px}.hero h1{font-size:clamp(2.3rem,8vw,4rem);letter-spacing:.12em;margin:0;text-shadow:0 0 25px #53e5f277}.hero p{color:var(--muted)}
+.panel{background:#10182be8;border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}h2{font-size:1rem;color:var(--cyan);margin:0 0 12px;letter-spacing:.06em}
+.roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}.person{background:#0b1224;border:1px solid var(--line);padding:12px;border-radius:12px}.person b{display:block}.person small{color:var(--muted)}
+#messages{height:360px;overflow:auto;display:flex;flex-direction:column;gap:10px}.msg{max-width:88%;padding:11px 13px;border-radius:13px;background:#1b2945;border:1px solid #2b3b5d;white-space:pre-wrap;overflow-wrap:anywhere}.you{align-self:flex-end;background:#193a4a}.arena{align-self:flex-start}.who{font-size:.75rem;color:var(--cyan);font-weight:800;margin-bottom:4px}
+.composer{display:flex;gap:9px;margin-top:12px}.composer textarea{flex:1;min-height:48px;max-height:140px;resize:vertical;background:#080f20;border:1px solid #344466;border-radius:9px;padding:10px;color:var(--text);font:inherit}
+button{border:0;border-radius:10px;padding:11px 16px;background:linear-gradient(100deg,#167d99,#6552b9);color:white;font-weight:800;cursor:pointer}.status{color:var(--muted);font-size:.85rem;line-height:1.5;margin-top:10px}.notice{border-left:3px solid #e5b85c;padding:10px 12px;background:#2b2418;border-radius:7px;color:#f4dfb1;font-size:.9rem;line-height:1.5}
+@media(max-width:560px){.composer{flex-direction:column}#messages{height:55vh}.msg{max-width:96%}}
+</style></head><body><main>
+<header class="hero"><h1>AI ARENA</h1><p>ONE CHAT. MULTIPLE MINDS. YOUR RULES.</p></header>
+<section class="panel"><h2>01 / THE TEAM</h2><div class="roster">
+<div class="person"><b>🤖 ChatGPT-style AI</b><small>Personality slot — not connected yet</small></div>
+<div class="person"><b>✨ Gemini</b><small>Model slot — not connected yet</small></div>
+<div class="person"><b>🧠 Claude</b><small>Model slot — not connected yet</small></div>
+<div class="person"><b>👤 You</b><small>Human moderator</small></div></div></section>
+<section class="panel"><h2>02 / GROUP CHAT</h2><div id="messages" aria-live="polite"><div class="msg arena"><div class="who">AI ARENA</div>Welcome! Your website is online. The chat screen is ready; AI services still need to be connected.</div></div>
+<div class="composer"><textarea id="prompt" placeholder="Write a message to the group..."></textarea><button id="send">SEND</button></div>
+<div class="status" id="status">Website demo mode — no messages are sent to an AI service.</div></section>
+<section class="panel"><h2>03 / NEXT STEP</h2><div class="notice">This is a static GitHub Pages version. It does not contain API keys and cannot call AI services yet. To add real AI replies safely, we'll connect a separate server-side service later. Never put a secret API key in this page.</div></section>
+</main><script>
+const box=document.getElementById("messages"),input=document.getElementById("prompt");
+function add(who,text,cls){const el=document.createElement("div");el.className="msg "+cls;const name=document.createElement("div");name.className="who";name.textContent=who;const body=document.createElement("div");body.textContent=text;el.append(name,body);box.append(el);box.scrollTop=box.scrollHeight;}
+function send(){const text=input.value.trim();if(!text)return;add("YOU",text,"you");input.value="";document.getElementById("status").textContent="Message added to the local demo. AI connections have not been set up yet.";}
+document.getElementById("send").addEventListener("click",send);input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}});
+</script></body></html>
