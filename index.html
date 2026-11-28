@@ -37,7 +37,7 @@ button{border:0;border-radius:10px;padding:11px 16px;background:linear-gradient(
 <div class="artist-actions"><button id="generateImage" type="button">🎨 GENERATE IMAGE</button><span class="muted" id="artistStatus">Enter a description to create one 1024 × 1024 image.</span></div>
 <div class="artist-output" id="artistOutput" aria-live="polite"></div></div>
 </section>
-<section class="panel"><h2>04 / IMPORTANT</h2><div class="notice">Your NVIDIA API key belongs in Netlify's private environment variables as NVIDIA_API_KEY. Never put it in this page or in GitHub. Anyone who can access this site may be able to use your available API quota, so keep the link private while testing.</div><p class="muted">Kimi K3.1 Pro handles text conversations. FLUX creates images. They use separate Netlify functions and share the private NVIDIA_API_KEY setting.</p></section>
+<section class="panel"><h2>04 / IMPORTANT</h2><div class="notice">Keep both NVIDIA API keys in Netlify private environment variables only. Use NVIDIA_KIMI_API_KEY for Kimi and NVIDIA_FLUX_API_KEY for FLUX. Never put either key in this page or in GitHub. Anyone who can access this site may be able to use your available API quota, so keep the link private while testing.</div><p class="muted">Kimi K3.1 Pro handles text conversations using NVIDIA_KIMI_API_KEY. FLUX creates images using NVIDIA_FLUX_API_KEY. They use separate Netlify functions and separate private keys.</p></section>
 </main>
 <script>
 const messages=document.getElementById("messages");
