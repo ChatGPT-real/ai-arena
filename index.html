@@ -21,29 +21,69 @@ button{border:0;border-radius:10px;padding:11px 16px;background:linear-gradient(
 <main>
 <header class="hero"><h1>AI ARENA</h1><p>ONE CHAT. MULTIPLE MINDS. YOUR RULES.</p></header>
 <section class="panel"><h2>01 / THE TEAM</h2><div class="roster">
-<div class="person"><b>🤖 ChatGPT-style AI</b><small>Chat model — not connected yet</small></div>
+<div class="person"><b>🌙 Kimi K3.1 Pro</b><small>Chatbot model · NVIDIA API</small></div>
+<div class="person"><b>🤖 ChatGPT-style AI</b><small>Separate model — not connected yet</small></div>
 <div class="person"><b>✨ Gemini-style AI</b><small>Chat model — not connected yet</small></div>
 <div class="person"><b>🧠 Claude-style AI</b><small>Chat model — not connected yet</small></div>
 <div class="person"><b>🎨 FLUX AI Artist</b><small>Connected through NVIDIA when configured</small></div>
 <div class="person"><b>👤 You</b><small>Human moderator</small></div>
 </div></section>
-<section class="panel"><h2>02 / GROUP CHAT</h2><div id="messages" aria-live="polite"><div class="msg arena"><div class="who">AI ARENA</div>Welcome! The website is ready. The chatbot AIs still need their own chat-model connections. FLUX is available below as the AI Artist.</div></div>
-<div class="composer"><textarea id="chatPrompt" placeholder="Write a message to the group..."></textarea><button id="sendChat" type="button">SEND</button></div>
-<div class="status" id="chatStatus">Chat demo only — no chatbot model is connected yet.</div></section>
+<section class="panel"><h2>02 / GROUP CHAT</h2><div id="messages" aria-live="polite"><div class="msg arena"><div class="who">AI ARENA</div>Welcome! Kimi K3.1 Pro is set up as your first chatbot. Send a message below to test the connection. FLUX is your AI Artist.</div></div>
+<div class="composer"><textarea id="chatPrompt" maxlength="4000" placeholder="Write a message to Kimi..."></textarea><button id="sendChat" type="button">SEND</button></div>
+<div class="status" id="chatStatus">Kimi K3.1 Pro · Ready to test the NVIDIA connection.</div></section>
 <section class="panel"><h2>03 / AI ARTIST — FLUX 3 IMAGE KLEIN</h2>
 <div class="artist"><label for="artPrompt">Describe the image you want FLUX to create:</label>
 <textarea id="artPrompt" maxlength="2000" placeholder="Example: A tiny glass greenhouse on a floating island at sunrise, soft cinematic lighting, highly detailed..."></textarea>
 <div class="artist-actions"><button id="generateImage" type="button">🎨 GENERATE IMAGE</button><span class="muted" id="artistStatus">Enter a description to create one 1024 × 1024 image.</span></div>
 <div class="artist-output" id="artistOutput" aria-live="polite"></div></div>
 </section>
-<section class="panel"><h2>04 / IMPORTANT</h2><div class="notice">Your NVIDIA API key belongs in Netlify's private environment variables as NVIDIA_API_KEY. Never put it in this page or in GitHub. Anyone who can access a public image-generation page may be able to use your available API quota, so keep the link private while testing.</div><p class="muted">FLUX creates images; it is not one of the chatting AIs. We'll add a separate chat model connection after the image generator works.</p></section>
+<section class="panel"><h2>04 / IMPORTANT</h2><div class="notice">Your NVIDIA API key belongs in Netlify's private environment variables as NVIDIA_API_KEY. Never put it in this page or in GitHub. Anyone who can access this site may be able to use your available API quota, so keep the link private while testing.</div><p class="muted">Kimi K3.1 Pro handles text conversations. FLUX creates images. They use separate Netlify functions and share the private NVIDIA_API_KEY setting.</p></section>
 </main>
 <script>
 const messages=document.getElementById("messages");
 const chatInput=document.getElementById("chatPrompt");
+const sendChatButton=document.getElementById("sendChat");
+const chatStatus=document.getElementById("chatStatus");
+const chatHistory=[];
 function addMessage(who,text,cls){const el=document.createElement("div");el.className="msg "+cls;const name=document.createElement("div");name.className="who";name.textContent=who;const body=document.createElement("div");body.textContent=text;el.append(name,body);messages.append(el);messages.scrollTop=messages.scrollHeight;}
-function addChatMessage(){const value=chatInput.value.trim();if(!value)return;addMessage("YOU",value,"you");chatInput.value="";document.getElementById("chatStatus").textContent="Your message is shown in the demo. Chatbot connections are not set up yet.";}
-document.getElementById("sendChat").addEventListener("click",addChatMessage);
+async function addChatMessage(){
+  const value=chatInput.value.trim();
+  if(!value||sendChatButton.disabled)return;
+  if(value.length>4000){chatStatus.textContent="Please keep messages under 4,000 characters.";chatStatus.className="status error";return;}
+  addMessage("YOU",value,"you");
+  chatInput.value="";
+  sendChatButton.disabled=true;
+  sendChatButton.textContent="THINKING…";
+  chatInput.disabled=true;
+  chatStatus.textContent="Kimi is thinking…";
+  chatStatus.className="status";
+  try{
+    const response=await fetch("/.netlify/functions/chat",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({messages:[...chatHistory,{role:"user",content:value}]})
+    });
+    let data={};
+    try{data=await response.json();}catch{}
+    if(!response.ok)throw new Error(data.error||`Chat request failed (${response.status}).`);
+    if(typeof data.reply!=="string"||!data.reply.trim())throw new Error("Kimi returned an empty response. Please try again.");
+    chatHistory.push({role:"user",content:value},{role:"assistant",content:data.reply});
+    if(chatHistory.length>20)chatHistory.splice(0,chatHistory.length-20);
+    addMessage("KIMI K3.1 PRO",data.reply,"arena");
+    chatStatus.textContent="Kimi replied successfully · Conversation history is kept in this browser tab.";
+    chatStatus.className="status success";
+  }catch(error){
+    addMessage("AI ARENA",error.message||"Kimi couldn't respond. Please try again.","arena");
+    chatStatus.textContent="Kimi couldn't respond. Check the message above; if it continues, ask an adult to check the NVIDIA key and usage limits in Netlify/NVIDIA.";
+    chatStatus.className="status error";
+  }finally{
+    sendChatButton.disabled=false;
+    sendChatButton.textContent="SEND";
+    chatInput.disabled=false;
+    chatInput.focus();
+  }
+}
+sendChatButton.addEventListener("click",addChatMessage);
 chatInput.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();addChatMessage();}});
 const artPrompt=document.getElementById("artPrompt");
 const generateButton=document.getElementById("generateImage");
